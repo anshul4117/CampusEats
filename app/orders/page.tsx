@@ -58,7 +58,7 @@ const STATUS_CONFIG = {
 }
 
 export default function OrdersPage() {
-  const { user } = useContext(AuthContext)
+  const { user, userOrders } = useContext(AuthContext)
   const router = useRouter()
   const [isRedirecting, setIsRedirecting] = useState(false)
 
@@ -71,6 +71,9 @@ export default function OrdersPage() {
 
   if (isRedirecting) return null
 
+  // Combine mock orders and user orders
+  const allOrders = [...userOrders, ...ORDERS]
+
   return (
     <>
       <Header />
@@ -82,7 +85,7 @@ export default function OrdersPage() {
           </div>
 
           <div className="space-y-4">
-            {ORDERS.map((order) => {
+            {allOrders.map((order) => {
               const statusConfig = STATUS_CONFIG[order.status]
               const StatusIcon = statusConfig.icon
               return (
