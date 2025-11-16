@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 
 export default function CheckoutPage() {
-  const { user, cart, setCart } = useContext(AuthContext)
+  const { user, cart, setCart, userOrders, setUserOrders } = useContext(AuthContext)
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [orderPlaced, setOrderPlaced] = useState(false)
@@ -34,6 +34,19 @@ export default function CheckoutPage() {
 
       // Payment success - show success state
       setOrderPlaced(true)
+
+      // Add new order to userOrders
+      setUserOrders([
+        ...userOrders,
+        {
+          id: `ORD${Math.floor(Math.random() * 100000)}`,
+          date: new Date().toISOString().slice(0, 10),
+          items: cart.map((item) => ({ name: item.name, quantity: item.quantity, price: item.price })),
+          total,
+          status: "Pending",
+          estimatedTime: "20 mins",
+        },
+      ])
 
       // Clear cart after a delay
       setTimeout(() => {
