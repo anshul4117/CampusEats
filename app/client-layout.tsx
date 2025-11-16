@@ -12,6 +12,8 @@ export const AuthContext = createContext<{
   setCart: (cart: any[]) => void
   menuItems: any[]
   setMenuItems: (items: any[]) => void
+  userOrders: any[]
+  setUserOrders: (orders: any[]) => void
 }>({
   user: null,
   setUser: () => {},
@@ -21,6 +23,8 @@ export const AuthContext = createContext<{
   setCart: () => {},
   menuItems: [],
   setMenuItems: () => {},
+  userOrders: [],
+  setUserOrders: () => {},
 })
 
 const INITIAL_MENU_ITEMS = [
@@ -99,9 +103,10 @@ export default function ClientLayout({
   const [role, setRole] = useState<"student" | "admin" | null>(null)
   const [cart, setCart] = useState([])
   const [menuItems, setMenuItems] = useState(INITIAL_MENU_ITEMS)
+  const [userOrders, setUserOrders] = useState([])
 
   return (
-    <AuthContext.Provider value={{ user, setUser, role, setRole, cart, setCart, menuItems, setMenuItems }}>
+    <AuthContext.Provider value={{ user, setUser, role, setRole, cart, setCart, menuItems, setMenuItems, userOrders, setUserOrders }}>
       {children}
     </AuthContext.Provider>
   )
