@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState, createContext } from "react"
+import { useState, createContext, useEffect } from "react"
 
 export const AuthContext = createContext<{
   user: any
@@ -103,7 +103,23 @@ export default function ClientLayout({
   const [role, setRole] = useState<"student" | "admin" | null>(null)
   const [cart, setCart] = useState([])
   const [menuItems, setMenuItems] = useState(INITIAL_MENU_ITEMS)
-  const [userOrders, setUserOrders] = useState([])
+  const [userOrders, setUserOrders] = useState(() => {
+    try {
+      const raw = typeof window !== "undefined" ? localStorage.getItem("campuseats_orders") : null
+      return raw ? JSON.parse(raw) : []
+    } catch (e) {
+      return []
+    }
+  })
+
+  // Persist orders to localStorage so admin and student see the same orders in the same browser
+  useEffect(() => {
+    try {
+      localStorage.setItem("campuseats_orders", JSON.stringify(userOrders || []))
+    } catch (e) {
+      // ignore
+    }
+  }, [userOrders])
 
   return (
     <AuthContext.Provider value={{ user, setUser, role, setRole, cart, setCart, menuItems, setMenuItems, userOrders, setUserOrders }}>

@@ -34,7 +34,7 @@ const ADMIN_ORDERS = [
 ]
 
 export default function AdminDashboard() {
-  const { user, role } = useContext(AuthContext)
+  const { user, role, userOrders, setUserOrders } = useContext(AuthContext)
   const router = useRouter()
   const [isRedirecting, setIsRedirecting] = useState(false)
 
@@ -122,38 +122,68 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {ADMIN_ORDERS.map((order) => (
-                    <tr key={order.id} className="border-b border-border hover:bg-muted/50 transition">
-                      <td className="py-3 px-4 font-medium">{order.id}</td>
-                      <td className="py-3 px-4">{order.student}</td>
-                      <td className="py-3 px-4 text-muted-foreground">{order.items}</td>
-                      <td className="py-3 px-4 font-semibold">₹{order.total}</td>
-                      <td className="py-3 px-4">
-                        <span
-                          className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
-                            order.status === "Delivered"
-                              ? "bg-green-100 text-green-700"
-                              : order.status === "Ready"
-                                ? "bg-blue-100 text-blue-700"
-                                : "bg-yellow-100 text-yellow-700"
-                          }`}
-                        >
-                          {order.status}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4">
-                        <select
-                          defaultValue={order.status}
-                          className="rounded border border-input bg-background px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-ring"
-                        >
-                          <option>Pending</option>
-                          <option>Preparing</option>
-                          <option>Ready</option>
-                          <option>Delivered</option>
-                        </select>
-                      </td>
-                    </tr>
-                  ))}
+                  {(() => {
+                    const allOrders = [...(userOrders || []), ...ADMIN_ORDERS]
+
+                    const handleStatusChange = (id: string, newStatus: string) => {
+                      // If the order exists in userOrders, update it; otherwise, add a copy into userOrders with updated status
+                      setUserOrders((prev: any[]) => {
+                        const exists = prev.find((o) => o.id === id)
+                        if (exists) {
+                          return prev.map((o) => (o.id === id ? { ...o, status: newStatus } : o))
+                        }
+
+                        // Find base order in ADMIN_ORDERS
+                        const base = ADMIN_ORDERS.find((o) => o.id === id)
+                        if (base) {
+                          const copy = { ...base, status: newStatus }
+                          return [copy, ...prev]
+                        }
+
+                        return prev
+                      })
+                    }
+
+                    return allOrders.map((order) => {
+                      const itemsDisplay = Array.isArray(order.items)
+                        ? (order.items as any[]).map((i) => i.name).join(", ")
+                        : order.items
+
+                      return (
+                        <tr key={order.id} className="border-b border-border hover:bg-muted/50 transition">
+                          <td className="py-3 px-4 font-medium">{order.id}</td>
+                          <td className="py-3 px-4">{order.student || order.studentName || "—"}</td>
+                          <td className="py-3 px-4 text-muted-foreground">{itemsDisplay}</td>
+                          <td className="py-3 px-4 font-semibold">₹{order.total}</td>
+                          <td className="py-3 px-4">
+                            <span
+                              className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
+                                order.status === "Delivered"
+                                  ? "bg-green-100 text-green-700"
+                                  : order.status === "Ready"
+                                    ? "bg-blue-100 text-blue-700"
+                                    : "bg-yellow-100 text-yellow-700"
+                              }`}
+                            >
+                              {order.status}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            <select
+                              value={order.status}
+                              onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                              className="rounded border border-input bg-background px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-ring"
+                            >
+                              <option>Pending</option>
+                              <option>Preparing</option>
+                              <option>Ready</option>
+                              <option>Delivered</option>
+                            </select>
+                          </td>
+                        </tr>
+                      )
+                    })
+                  })()}
                 </tbody>
               </table>
             </div>

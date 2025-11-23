@@ -6,7 +6,7 @@ import Header from "@/components/header"
 import Footer from "@/components/footer"
 import { AuthContext } from "@/app/client-layout"
 import { useRouter } from 'next/navigation'
-
+``
 export default function AdminMenuPage() {
   const { user, role, menuItems, setMenuItems } = useContext(AuthContext)
   const router = useRouter()

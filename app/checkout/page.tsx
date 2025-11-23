@@ -41,6 +41,7 @@ export default function CheckoutPage() {
         {
           id: `ORD${Math.floor(Math.random() * 100000)}`,
           date: new Date().toISOString().slice(0, 10),
+          student: user?.email || "Guest",
           items: cart.map((item) => ({ name: item.name, quantity: item.quantity, price: item.price })),
           total,
           status: "Pending",
